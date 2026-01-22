@@ -129,6 +129,9 @@ class RGBGaussianPredictor(nn.Module):
 
         disparity_factor = disparity_factor[:, None, None, None]
         monodepth = disparity_factor / monodepth_disparity.clamp(min=1e-4, max=1e4)
+        
+        
+        print("monodepth.shape", monodepth.shape, "image.shape", image.shape)
 
         # In the model we apply additional alignment to provided ground truth depth
         # as well as additional normalization.
@@ -178,6 +181,12 @@ class RGBGaussianPredictor(nn.Module):
             depth,
             monodepth_output.decoder_features,
         )
+        
+        monodepth_image = monodepth[0].clone().cpu().numpy()
+        import imageio
+        imageio.imwrite("monodepth0.png", (monodepth_image[0] / monodepth_image[0].max() * 255).astype('uint8'))
+        imageio.imwrite("monodepth1.png", (monodepth_image[1] / monodepth_image[1].max() * 255).astype('uint8'))
+        
 
         init_output = self.init_model(image, monodepth)
         image_features = self.feature_model(
